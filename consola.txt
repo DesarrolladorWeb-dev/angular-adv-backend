@@ -1,0 +1,2 @@
+npm run start:dev
+el localhost es 3000 y funciona si le colocas 3000 apesar que dice undefined

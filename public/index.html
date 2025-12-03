@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sign-in Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .user-info {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Google Sign-in Demo</h1>
+    
+    <!-- Google Sign-In Button -->
+    <div id="g_id_onload"
+         data-client_id="1078129422625-4q7qh6vj58c9gcncnibi48u52gdkr0iv.apps.googleusercontent.com"
+         data-context="signin"
+         data-ux_mode="popup"
+         data-callback="handleCredentialResponse"
+         data-auto_prompt="false">
+    </div>
+
+    <div class="g_id_signin"
+         data-type="standard"
+         data-shape="rectangular"
+         data-theme="outline"
+         data-text="signin_with"
+         data-size="large"
+         data-logo_alignment="left">
+    </div>
+
+    <!-- User info display -->
+    <div id="userInfo" class="user-info">
+        <h3>Usuario logueado:</h3>
+        <p id="userName"></p>
+        <p id="userEmail"></p>
+        <button onclick="signOut()">Cerrar Sesión</button>
+    </div>
+
+    <!-- Solo un script de Google -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+        function handleCredentialResponse(response) {
+            console.log("Encoded JWT ID token:", response.credential);
+            
+            // Decodificar el JWT token (parte del payload)
+            const payload = JSON.parse(atob(response.credential.split('.')[1]));
+            console.log("Payload:", payload);
+            
+            // Mostrar información del usuario
+            document.getElementById('userName').textContent = 'Nombre: ' + payload.name;
+            document.getElementById('userEmail').textContent = 'Email: ' + payload.email;
+            document.getElementById('userInfo').style.display = 'block';
+            
+            // Enviar token al backend Node.js
+            sendTokenToBackend(response.credential);
+        }
+
+        function sendTokenToBackend(token) {
+            fetch('/auth/google', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ token: token })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Success:', data);
+            })
+            .catch((error) => {
+                // console.error('Error:', error);
+            });
+        }
+
+        function signOut() {
+            // Para Google Identity Services, necesitamos redirigir o limpiar localmente
+            google.accounts.id.disableAutoSelect();
+            document.getElementById('userInfo').style.display = 'none';
+            console.log('Usuario cerró sesión');
+            
+            // También puedes recargar la página para un reset completo
+            // location.reload();
+        }
+
+        // Inicialización adicional
+        window.onload = function() {
+            console.log('Página cargada - Google Sign-In listo');
+        };
+    </script>
+</body>
+</html>
